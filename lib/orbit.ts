@@ -130,10 +130,10 @@ export function cardFrame(
 }
 
 /** A mockup's size in a card, as in Figma: it fills about 70 % of the card. */
-export function mockupFit(mockup: "browser" | "phone", w: number, h: number) {
+export function mockupFit(mockup: "browser" | "phone", w: number, h: number, max = 1) {
   return mockup === "browser"
-    ? Math.min(1, (0.7 * w) / 520, (0.7 * h) / 340)
-    : Math.min(1, (0.72 * h) / 370, (0.8 * w) / 180);
+    ? Math.min(max, (0.7 * w) / 520, (0.7 * h) / 340)
+    : Math.min(max, (0.72 * h) / 370, (0.8 * w) / 180);
 }
 
 /** The scroll position where the first row has finished growing. */

@@ -1,5 +1,17 @@
 export type Mockup = "browser" | "phone";
 
+/** A screenshot, or a browser or phone until there is one. */
+export type Picture = { image: string; mockup?: never } | { mockup: Mockup; image?: never };
+
+/** The problem, Design, Build or Result on a case page. */
+export type Chapter = {
+  title: string;
+  text: string;
+  /** An odd one out spans the full width, so one or three starts with a wide one. */
+  shots: ({ color: string } & Picture)[];
+  code?: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -16,7 +28,8 @@ export type Project = {
   code?: string;
   /** What I did, in the order shown. */
   did?: string[];
-} & ({ image: string; mockup?: never } | { mockup: Mockup; image?: never });
+  chapters?: Chapter[];
+} & Picture;
 
 // Figma's placeholder copy, until each project has its own.
 const draft = {
@@ -24,6 +37,42 @@ const draft = {
     "A web app I designed and built in a school project. One or two sentences on the problem, who it is for and what I set out to achieve.",
   role: "UI design + frontend",
   did: ["UI and UX design", "Frontend development", "Animation and interaction"],
+  chapters: [
+    {
+      title: "The problem",
+      text: "What was wrong or missing, and for whom. Keep it to a short paragraph and link it to the goals from the introduction.",
+      shots: [
+        { color: "#dcefe1", mockup: "browser" },
+        { color: "#1e2a6b", mockup: "phone" },
+        { color: "#f7e4d4", mockup: "phone" },
+      ],
+    },
+    {
+      title: "Design",
+      text: "Key design decisions: layout, typography, colour and interaction. Show sketches, wireframes and the final screens in the images above.",
+      shots: [
+        { color: "#d6e8f7", mockup: "phone" },
+        { color: "#f1eec6", mockup: "phone" },
+      ],
+    },
+    {
+      title: "Build",
+      text: "How I built it: stack, architecture and the trickiest part. A short code excerpt shows how I think as a frontend developer.",
+      shots: [{ color: "#e6dff6", mockup: "browser" }],
+      code: `export function useOrbit(seconds = 60) {
+  const reduced = usePrefersReducedMotion();
+  // rotate the circles around the hero text
+}`,
+    },
+    {
+      title: "Result",
+      text: "What came out of it: feedback, grade, numbers or what I learned. End with links to the live site and the code.",
+      shots: [
+        { color: "#dcefe1", mockup: "phone" },
+        { color: "#1e2a6b", mockup: "phone" },
+      ],
+    },
+  ] satisfies Chapter[],
 };
 
 const placeholder = (number: number, color: string, mockup: Mockup): Project => ({

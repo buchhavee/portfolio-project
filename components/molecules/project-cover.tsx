@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useLayoutEffect, useRef } from "react";
 import { Artwork } from "@/components/atoms/artwork";
 import type { Project } from "@/data/projects";
+import { useMockupFit } from "@/hooks/use-mockup-fit";
 import { coverArrived } from "@/lib/cover";
-import { mockupFit } from "@/lib/orbit";
 
 // Shared with the cover layer, which measures where the cover will be before the page exists.
 export const COVER_TOP = "pt-18 md:pt-24";
@@ -23,17 +23,7 @@ export function ProjectCover({ project }: { project: Project }) {
   }, []);
 
   // A mockup fits the cover the same way it fits the growing copy, so nothing jumps when it lands.
-  const { mockup } = project;
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!mockup || !el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      el.style.setProperty("--art-scale", String(mockupFit(mockup, width, height)));
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [mockup]);
+  useMockupFit(box, project.mockup);
 
   return (
     <div className={COVER_TOP}>
