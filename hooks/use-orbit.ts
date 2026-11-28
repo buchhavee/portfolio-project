@@ -77,7 +77,7 @@ export function useOrbit(
         const fade = hero?.querySelector<HTMLElement>("[data-hero-fade]");
         const section = document.querySelector<HTMLElement>("[data-projects]");
         const cards: Card[] = gsap.utils
-          .toArray<HTMLElement>("[data-card]")
+          .toArray<HTMLElement>("[data-card]", section) // not the cards under "Want to see more?"
           .map((el) => ({
             el,
             frame: el.parentElement!,

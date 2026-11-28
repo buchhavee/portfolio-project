@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { JetBrains_Mono, Manrope } from "next/font/google";
 import { ContactPill } from "@/components/molecules/contact-pill";
 import { CoverLayer } from "@/components/organisms/cover-layer";
 import { Footer } from "@/components/organisms/footer";
@@ -9,6 +9,8 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
+// Only the code on case pages uses it, so it is not preloaded everywhere.
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", preload: false });
 
 export const metadata: Metadata = {
   title: "mads buchhave.",
@@ -25,7 +27,7 @@ const themeScript = `try {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The script sets data-theme before React takes over.
-    <html lang="en" className={manrope.variable} suppressHydrationWarning>
+    <html lang="en" className={`${manrope.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { ProjectCover } from "@/components/molecules/project-cover";
+import { CaseChapters } from "@/components/organisms/case-chapters";
 import { CaseDetails } from "@/components/organisms/case-details";
+import { CaseMore } from "@/components/organisms/case-more";
 import { CaseScope } from "@/components/organisms/case-scope";
 import { projects } from "@/data/projects";
 
@@ -18,6 +20,8 @@ export default async function Page(props: PageProps<"/projects/[slug]">) {
       <ProjectCover project={project} />
       <CaseDetails project={project} />
       {project.did && <CaseScope items={project.did} />}
+      <CaseChapters project={project} />
+      <CaseMore project={project} />
     </main>
   );
 }

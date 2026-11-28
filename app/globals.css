@@ -57,10 +57,13 @@
   --text-caps--line-height: 1.2;
   --text-caps--letter-spacing: 0.06em;
   --text-caps--font-weight: 500;
+  --text-code: 0.875rem;
+  --text-code--line-height: 1.6;
 }
 
 @theme inline {
   --font-sans: var(--font-manrope), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
 }
 
 /* Reduced motion is ignored for now (26 November 2026): Tailwind's motion-reduce: never applies.

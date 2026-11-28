@@ -1,8 +1,8 @@
 import Image from "next/image";
-import type { Project } from "@/data/projects";
+import type { Picture } from "@/data/projects";
 
 type Props = {
-  project: Project;
+  project: Picture;
   sizes: string;
 };
 

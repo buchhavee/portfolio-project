@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRef } from "react";
 import { Artwork } from "@/components/atoms/artwork";
 import { metaLine, type Project } from "@/data/projects";
+import { useMockupFit } from "@/hooks/use-mockup-fit";
 import { startCover } from "@/lib/cover";
 
 type Props = {
   project: Project;
   span: 2 | 3 | 4;
+  /** Under "Want to see more?": taller, with the title always under it. */
+  more?: boolean;
 };
 
 // Static class names, so Tailwind finds them.
@@ -29,9 +32,10 @@ const mockupScale = {
 
 const SIZES = "(min-width: 768px) 66vw, 100vw";
 
-export function ProjectCard({ project, span }: Props) {
+export function ProjectCard({ project, span, more = false }: Props) {
   const meta = metaLine(project);
   const card = useRef<HTMLDivElement>(null);
+  useMockupFit(card, more ? project.mockup : undefined); // in the grid the orbit fits it
 
   return (
     <Link
@@ -45,7 +49,7 @@ export function ProjectCard({ project, span }: Props) {
     >
       <div
         data-card-frame
-        className={`relative @container-size md:h-140 ${project.mockup === "phone" ? "h-89.5" : "h-70"}`}
+        className={`relative @container-size ${more ? "h-100 md:h-auto md:aspect-[688/740]" : `md:h-140 ${project.mockup === "phone" ? "h-89.5" : "h-70"}`}`}
       >
         <div
           ref={card}
@@ -75,10 +79,14 @@ export function ProjectCard({ project, span }: Props) {
           </div>
         </div>
       </div>
-      <div data-card-caption className="pt-3 md:hidden">
-        <p className="text-h3">{project.title}</p>
-        <p className="pt-3 text-body-sm text-text-secondary">{meta}</p>
-      </div>
+      {more ? (
+        <p className="pt-4 text-body-strong">{project.title}</p>
+      ) : (
+        <div data-card-caption className="pt-3 md:hidden">
+          <p className="text-h3">{project.title}</p>
+          <p className="pt-3 text-body-sm text-text-secondary">{meta}</p>
+        </div>
+      )}
     </Link>
   );
 }
