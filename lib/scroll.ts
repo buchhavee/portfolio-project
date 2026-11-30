@@ -4,6 +4,7 @@ import { RESPECT_REDUCED_MOTION, STILL } from "./motion.ts";
 
 export const LERP = 0.1; // Lenis' default: a wheel notch on Windows glides for about half a second
 export const BRAKE_CAP = 1500; // px per second, for mouse and trackpad between the hero and the first row
+export const SNAP_DELAY = 400; // ms after the last wheel step before the page glides back to the top
 
 /**
  * Scrolling earns a budget of pixels per second and spends it. A step within 80 % of what is
@@ -36,9 +37,21 @@ export function setBrakeEnd(scrollY: number) {
   brakeEnd = scrollY;
 }
 
+let snapTop = 0;
+/** A wheel scroll that comes to rest above this position glides back to the top. 0 turns it off. */
+export function setSnapTop(scrollY: number) {
+  snapTop = scrollY;
+}
+
 /** Starts the one Lenis, driven by the shared frame loop. */
 export function startLenis() {
   if (lenis) return () => {};
+
+  let snapTimer = 0;
+  const snapBack = () => {
+    const y = instance.targetScroll; // where the glide ends
+    if (y > 0 && y < snapTop) instance.scrollTo(0);
+  };
 
   const instance = new Lenis({
     lerp: LERP,
@@ -46,13 +59,12 @@ export function startLenis() {
     respectReducedMotion: RESPECT_REDUCED_MOTION,
     stopInertiaOnNavigate: true, // a link clicked mid-glide wins over the glide
     virtualScroll: (data) => {
-      if (
-        data.event.type.includes("wheel") &&
-        brakeEnd > 0 &&
-        instance.scroll < brakeEnd &&
-        !matchMedia(STILL).matches
-      )
+      if (!data.event.type.includes("wheel")) return true;
+      if (brakeEnd > 0 && instance.scroll < brakeEnd && !matchMedia(STILL).matches)
         data.deltaY = brake(data.deltaY, performance.now());
+      // Touch scrolls natively, so only mouse and trackpad snap.
+      clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(snapBack, SNAP_DELAY);
       return true;
     },
   });
@@ -72,6 +84,7 @@ export function startLenis() {
 
   return () => {
     removeEventListener("click", stopForAnchor, true);
+    clearTimeout(snapTimer);
     stop();
     instance.destroy();
     lenis = null;

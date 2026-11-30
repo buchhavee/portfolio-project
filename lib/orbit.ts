@@ -15,8 +15,7 @@ export function orbitPoint(angle: number, index: number, count: number) {
 
 /** The circle that is passing the bottom, within an arc, or -1. */
 export function bottomIndex(angle: number, count: number, arc: number) {
-  for (let i = 0; i < count; i++)
-    if (orbitPoint(angle, i, count).y > Math.cos(arc / 2)) return i;
+  for (let i = 0; i < count; i++) if (orbitPoint(angle, i, count).y > Math.cos(arc / 2)) return i;
   return -1;
 }
 
@@ -30,9 +29,9 @@ export const restingLabelScale = `calc(1 / ${restingDepth})`;
 
 /** The numbers the user chose in the prototype. Heights are shares of the hero's height. */
 export const MOTION = {
-  turns: 1.25, // turns that scrolling the hold gives the ring
-  boost: 6, // extra speed once wound up
-  maxTurns: 0.7, // a turn a second at most from scrolling, so nine circles never flicker
+  turns: 0.9, // turns that scrolling the hold gives the ring
+  boost: 3, // extra speed once wound up
+  maxTurns: 0.6, // 0.6 turns a second at most from scrolling, so nine circles never flicker
   growth: 1.2, // the ring at full speed, where the screen has room
   launch: 50, // px after the hero lets go
   gap: 48, // px between cards in a row
@@ -49,20 +48,15 @@ export const MOTION = {
 
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 // Within a millionth of the ends counts as there: rounding must not leave a card a hair short of landed.
-export const clamp01 = (t: number) =>
-  t <= 1e-6 ? 0 : t >= 1 - 1e-6 ? 1 : t;
+export const clamp01 = (t: number) => (t <= 1e-6 ? 0 : t >= 1 - 1e-6 ? 1 : t);
 
 /** Slow in, slow out. */
-export const inOut = (t: number, power: number) =>
-  t < 0.5 ? 0.5 * (2 * t) ** power : 1 - 0.5 * (2 * (1 - t)) ** power;
+export const inOut = (t: number, power: number) => (t < 0.5 ? 0.5 * (2 * t) ** power : 1 - 0.5 * (2 * (1 - t)) ** power);
 
 /** Faster and faster during the hold, then steady. */
 export const wind = (x: number) => (x < 1 ? x * x : 1 + 2 * (x - 1));
 
-export function turnRing(
-  angle: number,
-  o: { dt: number; speed: number; wound: number; push: number },
-) {
+export function turnRing(angle: number, o: { dt: number; speed: number; wound: number; push: number }) {
   const limit = FULL_TURN * MOTION.maxTurns * o.dt;
   const drift = o.dt * (FULL_TURN / 60) * o.speed * (1 + MOTION.boost * o.wound);
   return angle + drift + (limit ? limit * Math.tanh(o.push / limit) : 0); // a soft ceiling
@@ -71,11 +65,7 @@ export function turnRing(
 /** How much the ring may grow: never past the screen's edge, and not at all on phones. */
 export function ringGrowth(o: { width: number; height: number; rx: number; ry: number; size: number }) {
   if (o.width < 640) return 1;
-  return Math.min(
-    MOTION.growth,
-    (o.height / 2 - (o.size * FRONT) / 2) / o.ry,
-    (o.width / 2 - (o.size * MIDDLE) / 2) / o.rx,
-  );
+  return Math.min(MOTION.growth, (o.height / 2 - (o.size * FRONT) / 2) / o.ry, (o.width / 2 - (o.size * MIDDLE) / 2) / o.rx);
 }
 
 export type Scene = { height: number; release: number; flight: number; end: number };
@@ -105,12 +95,7 @@ export function progress(s: number, place: Place, scene: Scene) {
 }
 
 /** Where a card is and how much of it shows. circle is its place on the ring: page position and diameter. */
-export function cardFrame(
-  p: number,
-  g: number,
-  place: Place,
-  circle: { x: number; y: number; d: number },
-) {
+export function cardFrame(p: number, g: number, place: Place, circle: { x: number; y: number; d: number }) {
   const ex = inOut(p, MOTION.power);
   const ey = inOut(p ** (1 + MOTION.gravity), MOTION.power); // falls later than it drifts sideways
   const d = mix(circle.d, Math.min(MOTION.landSize, place.w, place.h), ex);
@@ -131,23 +116,18 @@ export function cardFrame(
 
 /** A mockup's size in a card, as in Figma: it fills about 70 % of the card. */
 export function mockupFit(mockup: "browser" | "phone", w: number, h: number, max = 1) {
-  return mockup === "browser"
-    ? Math.min(max, (0.7 * w) / 520, (0.7 * h) / 340)
-    : Math.min(max, (0.72 * h) / 370, (0.8 * w) / 180);
+  return mockup === "browser" ? Math.min(max, (0.7 * w) / 520, (0.7 * h) / 340) : Math.min(max, (0.72 * h) / 370, (0.8 * w) / 180);
 }
 
 /** The scroll position where the first row has finished growing. */
-export const rowDone = (firstRowY: number, height: number) =>
-  firstRowY - MOTION.growTo * height;
+export const rowDone = (firstRowY: number, height: number) => firstRowY - MOTION.growTo * height;
 
 /**
  * On one column a card flying back up would cross the whole screen, so once landed it stays until
  * its place is below the screen and it is back at the ring (p = 0): it then leaves no flight to see.
  * top is the top of its place on the page, screenBottom the bottom of the screen.
  */
-export const keepLanded = (kept: boolean, p: number, g: number, top: number, screenBottom: number) =>
-  (kept || (p >= 1 && g >= 1)) && (top < screenBottom || p > 0);
+export const keepLanded = (kept: boolean, p: number, g: number, top: number, screenBottom: number) => (kept || (p >= 1 && g >= 1)) && (top < screenBottom || p > 0);
 
 /** The scroll position where a card has landed and finished growing. */
-export const finishedAt = (place: Place, scene: Scene) =>
-  Math.min(place.cy - MOTION.growTo * scene.height, scene.end);
+export const finishedAt = (place: Place, scene: Scene) => Math.min(place.cy - MOTION.growTo * scene.height, scene.end);

@@ -23,7 +23,7 @@ import {
   wind,
 } from "@/lib/orbit";
 import { MOVING, STILL } from "@/lib/motion";
-import { getScroll, scrollToY, setBrakeEnd } from "@/lib/scroll";
+import { getScroll, scrollToY, setBrakeEnd, setSnapTop } from "@/lib/scroll";
 
 const LAP = 60;
 const BRAKE = 1.6;
@@ -31,6 +31,7 @@ const ACCELERATE = 2.4;
 const TITLE_ARC = (3 / LAP) * FULL_TURN; // what a circle travels in 3 seconds
 const MOCKUP_IN_RING = { browser: 0.15, phone: 0.2 }; // in a circle of 100 px
 const LANDING = 0.3; // s for a card on its way to finish landing when the page turns back up (one column)
+const SNAP_TOP = 0.5; // a wheel scroll that stops in this share of the hold glides back to the top
 
 // Next keeps the page alive and re-runs effects when you come back to it.
 let introPlayed = false;
@@ -115,6 +116,7 @@ export function useOrbit(
           if (nowColumns !== columns) cards.forEach((card) => Object.assign(card, { kept: false, landFrom: null }));
           columns = nowColumns;
           hold = (track?.offsetHeight ?? height) - height;
+          setSnapTop(still ? 0 : hold * SNAP_TOP);
           const style = getComputedStyle(root);
           rx = parseFloat(style.getPropertyValue("--rx")) || 0;
           ry = parseFloat(style.getPropertyValue("--ry")) || 0;
@@ -176,6 +178,7 @@ export function useOrbit(
           watch.disconnect();
           removeEventListener("resize", measure);
           setBrakeEnd(0);
+          setSnapTop(0);
           section?.style.removeProperty("scroll-margin-top");
         };
 

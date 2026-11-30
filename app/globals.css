@@ -182,14 +182,14 @@
     }
   }
 
-  /* The hero stands still while the ring winds up: 85 % of its height. Without
+  /* The hero stands still while the ring winds up: 70 % of its height. Without
      the script nothing moves, so it does not stand still. */
   .hero-track {
     height: var(--hero);
 
     /* reduced motion: was (scripting: enabled) and (prefers-reduced-motion: no-preference) */
     @media (scripting: enabled) {
-      height: calc(var(--hero) * 1.85);
+      height: calc(var(--hero) * 1.7);
     }
   }
 

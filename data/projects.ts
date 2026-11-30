@@ -54,8 +54,7 @@ export type Project = {
 
 // Figma's placeholder copy, until each project has its own.
 const draft = {
-  intro:
-    "A web app I designed and built in a school project. One or two sentences on the problem, who it is for and what I set out to achieve.",
+  intro: "A web app I designed and built in a school project. One or two sentences on the problem, who it is for and what I set out to achieve.",
   role: "UI design + frontend",
   did: ["UI and UX design", "Frontend development", "Animation and interaction"],
   blocks: [
@@ -157,6 +156,8 @@ export const projects: Project[] = [
     slug: "cc-design",
     title: "C.C. Design A/S",
     type: "Website redesign",
+    year: "2026",
+    tech: ["React", "TypeScript"],
     image: "/images/projects/cc-design/cover.webp",
     color: "#606e77",
   },
