@@ -2,15 +2,15 @@
 
 import { useRef } from "react";
 import { Artwork } from "@/components/atoms/artwork";
-import type { Chapter } from "@/data/projects";
+import type { Picture } from "@/data/projects";
 import { useMockupFit } from "@/hooks/use-mockup-fit";
 
 type Props = {
-  shot: Chapter["shots"][number];
+  shot: { color?: string } & Picture;
   className: string;
 };
 
-/** A picture in a case chapter, on its own colour. */
+/** A picture in a case gallery, on its own colour. */
 export function Shot({ shot, className }: Props) {
   const box = useRef<HTMLDivElement>(null);
   useMockupFit(box, shot.mockup, Infinity); // Figma lets a mockup grow past its own size here
