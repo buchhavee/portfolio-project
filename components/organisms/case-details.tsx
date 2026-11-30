@@ -5,6 +5,8 @@ const label = "text-body-sm text-text-secondary";
 
 /** Introduction and Details on a case page (Figma 17:652, mobile 17:853 and 17:856). */
 export function CaseDetails({ project }: { project: Project }) {
+  const tags = project.tags ?? project.tech;
+
   return (
     <section className="flex flex-col gap-12 px-4 pt-12 pb-16 md:px-6 lg:flex-row lg:gap-16 lg:pt-32 lg:pb-40 xl:gap-32 xl:px-28">
       <div className="flex flex-col gap-4 md:gap-8 lg:max-w-155 lg:flex-1">
@@ -29,11 +31,11 @@ export function CaseDetails({ project }: { project: Project }) {
             </div>
           ))}
         </dl>
-        {project.tech && (
+        {tags && (
           <ul className="flex flex-wrap gap-2">
-            {project.tech.map((tech) => (
-              <li key={tech}>
-                <Tag label={tech} />
+            {tags.map((tag) => (
+              <li key={tag}>
+                <Tag label={tag} />
               </li>
             ))}
           </ul>
